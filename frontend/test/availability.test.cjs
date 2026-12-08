@@ -19,3 +19,12 @@ test('past slots, malformed availability and wrong weekdays cannot be offered',(
  assert.deepEqual(availableTimes(text,'2026-10-12',Date.parse('2026-10-12T08:00:00Z')),[]);
  assert.equal(availableTimes(text,'2026-10-12',Date.parse('2026-10-12T07:53:00Z'))[0],'03:54');
 });
+
+test('closing time and impossible calendar dates cannot be reserved',()=>{
+ const text='Lunes a domingo de 09:00 a 17:00';
+ const times=availableTimes(text,'2026-11-24',0);
+ assert.equal(times.at(-1),'16:59');
+ assert.equal(times.includes('17:00'),false);
+ assert.deepEqual(availableTimes(text,'2026-02-30',0),[]);
+ assert.deepEqual(availableTimes(text,'2026-11-24',Date.parse('2026-11-24T21:00:00Z')),[]);
+});

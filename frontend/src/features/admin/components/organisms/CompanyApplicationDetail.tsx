@@ -16,7 +16,7 @@ export function CompanyApplicationDetail({company,onApprove,onReject,saving}:{co
     {loading?<p role="status">Cargando documento…</p>:error?<p role="alert" className="document-error">{error}</p>:documentType==='application/pdf'?<iframe className="verification-document-frame" src={documentURL} title={`Documento de verificación de ${company.companyName}`} sandbox="allow-scripts"/>:<img className="verification-document-image" src={documentURL} alt={`Documento de verificación de ${company.companyName}`}/>}
     {documentURL&&<a className="text-link document-open-link" href={documentURL} target="_blank" rel="noreferrer">Abrir documento en otra pestaña</a>}
    </section>
-   <div className="company-decision-actions"><button className="button button-danger" type="button" disabled={saving||loading||!!error} onClick={onReject}>Rechazar solicitud</button><button className="button" type="button" disabled={saving||loading||!!error} onClick={onApprove}>Aprobar empresa</button></div>
+   <div className="company-decision-actions"><button className="button button-danger" type="button" disabled={saving||loading} onClick={onReject}>Rechazar solicitud</button><button className="button" type="button" disabled={saving||loading||!!error} onClick={onApprove}>Aprobar empresa</button></div>
   </div>
  </aside>;
 }

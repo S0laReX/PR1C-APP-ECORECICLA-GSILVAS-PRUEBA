@@ -13,7 +13,7 @@ async function expireReservations(){
   const publication=await Publication.findReservableByUUID(candidate.publicationUUID,connection);
   const reservation=await Reservation.findByUUID(candidate.reservationUUID,candidate.companyUserId,connection,true);
   const now=await Reservation.readNow(connection);
-  if(!reservation||reservation.reservationStatus!=='ACEPTADA'||!reservation.reservationExpiresAt||reservation.reservationExpiresAt>=now)return 0;
+  if(!reservation||reservation.reservationStatus!=='ACEPTADA'||!reservation.reservationExpiresAt||reservation.reservationExpiresAt>now)return 0;
   await Reservation.finish(candidate.reservationUUID,candidate.companyUserId,'VENCIDA',now,connection);
   if(publication?.publicationStatus==='aceptada')await Publication.changeReservationStatus(publication.publicationUUID,'aceptada','disponible',connection);
   return 1;

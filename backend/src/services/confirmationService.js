@@ -18,7 +18,7 @@ exports.confirmReservation=async(auth,reservationUUID)=>{
   if(!reservation||reservation.reservationStatus!=='ACEPTADA'||publication?.publicationStatus!=='aceptada')throw new CustomModelError('CollectionReservation','La reserva fue cancelada, venció o ya está confirmada.','RESERVATION_CONFLICT',409);
   const now=await Reservation.readNow(connection);
   if(!reservation.reservationExpiresAt)throw new CustomModelError('CollectionReservation','La reserva no tiene un horario válido.','RESERVATION_WINDOW_INVALID',409);
-  if(now>reservation.reservationExpiresAt){
+  if(now>=reservation.reservationExpiresAt){
    await Reservation.finish(reservationUUID,user.userId,'VENCIDA',now,connection);
    await Publication.changeReservationStatus(publication.publicationUUID,'aceptada','disponible',connection);
    return null; // Commit release BEFORE returning the safe expiration error.

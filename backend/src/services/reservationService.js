@@ -29,13 +29,15 @@ exports.acceptPublication=async(auth,publicationUUID,input)=>{
  if(!parsed.success)throw new CustomModelError('CollectionReservation','Selecciona una fecha y hora válidas.','VALIDATION_ERROR',422);
  await releaseExpiredReservations();
  const scheduledAt=new Date(parsed.data.scheduledAt);
- if(!Number.isFinite(scheduledAt.getTime())||scheduledAt.getTime()<=Date.now())throw new CustomModelError('CollectionReservation','La fecha y hora de recolección deben ser futuras.','SCHEDULE_IN_PAST',422);
  try{
   return await transaction(async connection=>{
    const collector=await requireCollector(auth,connection);
    const publication=await Publication.findReservableByUUID(publicationUUID,connection);
    if(!publication||publication.publicationOwnerId===collector.userId)throw new CustomModelError('Publication','La publicación ya no está disponible. Actualiza el listado.','PUBLICATION_NOT_FOUND',404);
    if(publication.publicationStatus!=='disponible')throw new CustomModelError('Publication','Otra empresa ya reservó esta publicación. Actualiza el listado.','RESERVATION_CONFLICT',409);
+   // Recheck after waiting for locks, against the database clock used to confirm and expire.
+   const now=await CollectionReservation.readNow(connection);
+   if(!Number.isFinite(scheduledAt.getTime())||scheduledAt<=now)throw new CustomModelError('CollectionReservation','La fecha y hora de recolección deben ser futuras.','SCHEDULE_IN_PAST',422);
    const scheduleFitsWindow=isWithinAvailabilityWindow(publication.publicationAvailabilityText,scheduledAt);
    if(scheduleFitsWindow===null)throw new CustomModelError('Publication','El horario publicado debe incluir días de la semana y un rango HH:mm-HH:mm para poder validarlo.','AVAILABILITY_WINDOW_UNVERIFIABLE',422);
    if(!scheduleFitsWindow)throw new CustomModelError('CollectionReservation','El horario elegido está fuera de la disponibilidad publicada.','SCHEDULE_OUTSIDE_WINDOW',422);

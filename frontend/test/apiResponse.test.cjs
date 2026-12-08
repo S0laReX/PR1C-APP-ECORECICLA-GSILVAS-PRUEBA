@@ -25,3 +25,10 @@ test('network failure is translated but cancellation is preserved',async()=>{
  try{await assert.rejects(fetchApi('/api/auth/login'),{errorCode:'NETWORK_UNAVAILABLE',statusCode:0});const controller=new AbortController();controller.abort();await assert.rejects(fetchApi('/api/auth/login',{signal:controller.signal}),error=>error===failure);}
  finally{global.fetch=original;}
 });
+
+test('field validation messages remain attached to their inputs',async()=>{
+ const fieldErrors={email:['Este correo ya está registrado.'],password:['La contraseña no puede contener espacios.']};
+ await assert.rejects(decodeApiResponse(Response.json({success:false,message:'Revisa los campos señalados.',errorCode:'VALIDATION_ERROR',statusCode:422,fieldErrors},{status:422})),error=>{
+  assert.deepEqual(error.fieldErrors,fieldErrors);return true;
+ });
+});

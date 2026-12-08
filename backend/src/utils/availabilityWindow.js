@@ -27,8 +27,8 @@ function isWithinAvailabilityWindow(availabilityText,scheduledAt){
  const parts=new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(scheduledAt);
  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
  const weekday=values.weekday.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const minuteOfDay=Number(values.hour)*60+Number(values.minute)+Number(values.second)/60;
- return window.weekdays.has(WEEKDAY_INDEX[weekday])&&minuteOfDay>=window.startMinute&&minuteOfDay<=window.endMinute;
+ const minuteOfDay=Number(values.hour)*60+Number(values.minute)+Number(values.second)/60+scheduledAt.getUTCMilliseconds()/60000;
+ return window.weekdays.has(WEEKDAY_INDEX[weekday])&&minuteOfDay>=window.startMinute&&minuteOfDay<window.endMinute;
 }
 /** FREEZE THE END OF THE RESERVED DAY'S WINDOW IN UTC (BOLIVIA UTC-04).
  * @param {string} text @param {Date} scheduledAt @returns {Date|null}

@@ -42,5 +42,6 @@ exports.changeAccountStatus=async(auth,userUUID,nextStatus)=>{
   return {administratorUUID:administrator.userUUID,userUUID:target.userUUID,displayName:target.displayName,roleCode:target.roleCode,previousStatus:target.accountStatus,accountStatus:nextStatus,verificationStatus:target.verificationStatus,changedAt:new Date(changedAt).toISOString()};
  });
  await AuditService.logUserActivity(result.administratorUUID,'account-status-change',{userUUID:result.userUUID,previousStatus:result.previousStatus,newStatus:result.accountStatus});
- return result;
+ const {administratorUUID,...account}=result;
+ return account;
 };

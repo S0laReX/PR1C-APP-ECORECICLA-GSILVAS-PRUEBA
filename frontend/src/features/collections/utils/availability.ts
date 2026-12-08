@@ -14,6 +14,7 @@ export function parseAvailability(text:string){
 }
 export function availableTimes(text:string,date:string,now=Date.now()){
  const window=parseAvailability(text);
- if(!window||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!window.weekdays.has(new Date(`${date}T12:00:00-04:00`).getUTCDay()))return [];
- return Array.from({length:window.end-window.start+1},(_,i)=>window.start+i).map(minute=>`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`).filter(time=>new Date(`${date}T${time}:00-04:00`).getTime()>now);
+ const selected=new Date(`${date}T12:00:00-04:00`);
+ if(!window||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(selected.getTime())||selected.toISOString().slice(0,10)!==date||!window.weekdays.has(selected.getUTCDay()))return [];
+ return Array.from({length:window.end-window.start},(_,i)=>window.start+i).map(minute=>`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`).filter(time=>new Date(`${date}T${time}:00-04:00`).getTime()>now);
 }

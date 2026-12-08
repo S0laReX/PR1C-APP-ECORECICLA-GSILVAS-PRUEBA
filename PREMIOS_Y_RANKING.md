@@ -24,7 +24,7 @@ Cada solicitud incluye un `requestUUID` y el costo que el usuario confirmó (`ex
 
 ## Ranking
 
-Participan empresas aprobadas, activas y no eliminadas con puntos mayores a cero en el mes seleccionado. Se suman sus puntos como publicador y recolector, según la fecha de otorgamiento registrada en el historial.
+Participan todas las empresas aprobadas, activas y no eliminadas, incluso si tienen cero puntos en el mes seleccionado. Se suman sus puntos como publicador y recolector, según la fecha de otorgamiento registrada en el historial.
 
 El mes usa `America/La_Paz` (UTC−4): noviembre, por ejemplo, incluye desde el 1 de noviembre a las 04:00 UTC hasta antes del 1 de diciembre a las 04:00 UTC. Cada mes se consulta de forma independiente y no requiere borrar ni reiniciar los puntos acumulados.
 

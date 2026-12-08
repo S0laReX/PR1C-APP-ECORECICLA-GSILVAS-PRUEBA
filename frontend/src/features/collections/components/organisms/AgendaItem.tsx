@@ -8,7 +8,7 @@ export function AgendaItem({reservation,onCancel,onConfirm,isCancelling,isConfir
  const [collecting,setCollecting]=useState(false);const [now,setNow]=useState(Date.now());
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
  const hasStarted=now>=new Date(reservation.reservationScheduledAt).getTime();
- const hasExpired=now>new Date(reservation.reservationExpiresAt).getTime();
+ const hasExpired=now>=new Date(reservation.reservationExpiresAt).getTime();
  const expiresLabel=new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',dateStyle:'short',timeStyle:'short'}).format(new Date(reservation.reservationExpiresAt));
  const [confirming,setConfirming]=useState(false);const [cancelError,setCancelError]=useState('');
  const date=new Date(reservation.reservationScheduledAt);const displayDate=new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',dateStyle:'full',timeStyle:'short'}).format(date);
@@ -18,7 +18,7 @@ export function AgendaItem({reservation,onCancel,onConfirm,isCancelling,isConfir
   <div className="agenda-item-body"><div className="agenda-item-heading"><span className="badge badge-aceptada">Aceptada</span><h2>{MATERIAL_LABELS[reservation.publicationMaterialType]}</h2></div>
    <p className="agenda-item-schedule"><span>Fecha y hora</span><time dateTime={reservation.reservationScheduledAt}>{displayDate}</time></p>
    <dl><dt>Cantidad</dt><dd>{reservation.publicationQuantityKg} kg</dd><dt>Ubicación</dt><dd>{reservation.publicationLocationText}</dd><dt>Horario indicado</dt><dd>{reservation.publicationAvailabilityText}</dd><dt>Publicado por</dt><dd>{reservation.publisherName}</dd></dl>
-   <p className="agenda-deadline">Confirmar hasta: <time dateTime={reservation.reservationExpiresAt}>{expiresLabel}</time> (Bolivia)</p>
+   <p className="agenda-deadline">Confirmar antes de: <time dateTime={reservation.reservationExpiresAt}>{expiresLabel}</time> (Bolivia)</p>
    <Button className="agenda-confirm-action" disabled={disabled||!hasStarted||hasExpired} onClick={()=>setCollecting(true)}>{isConfirming?'Confirmando…':'Confirmar recolección'}</Button>
    {!hasStarted&&<p className="agenda-time-hint">Podrás confirmar desde la hora reservada.</p>}
    {hasExpired&&<p role="status">Horario vencido. La publicación volverá a estar disponible sin penalización.</p>}

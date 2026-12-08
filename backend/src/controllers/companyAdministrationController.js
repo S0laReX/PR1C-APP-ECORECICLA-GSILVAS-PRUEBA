@@ -31,7 +31,7 @@ exports.retrievePendingCompanyDocument=async(req,res)=>{
  try{
   const document=await service.retrievePendingCompanyDocument(requireAuth(req),req.params.companyUUID);
   const mime=document.companyDocumentMime;
-  res.status(200).set({'Content-Type':mime,'Content-Disposition':`inline; filename="verification.${mime==='application/pdf'?'pdf':'jpg'}"`,'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}).send(document.companyDocumentContent);
+  res.status(200).set({'Content-Type':mime,'Content-Disposition':`inline; filename="verification.${mime==='application/pdf'?'pdf':'jpg'}"`,'Content-Security-Policy':"sandbox; default-src 'none'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}).send(document.companyDocumentContent);
  }catch(error){const failure=apiError(error);await AuditService.logSystem(LogCategory.SECURITY,'ERROR','Company document retrieval failed',source,functionName,req.ip||null,{requestId:req.requestId,errorCode:failure.errorCode});res.status(failure.statusCode).json(failure);}
 };
 /** APPROVE OR REJECT A COMPANY APPLICATION

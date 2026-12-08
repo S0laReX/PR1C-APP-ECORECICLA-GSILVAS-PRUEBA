@@ -3,6 +3,7 @@ const { pool } = require('../config/database');
 const User = require('../models/User');
 const CompanyProfile = require('../models/CompanyProfile');
 const CompanyVerificationDecision = require('../models/CompanyVerificationDecision');
+const {sanitizeVerificationPdf} = require('./verificationDocumentService');
 const CustomModelError = require('../utils/customModelError');
 const { lockSessionUser } = require('./sessionPolicy');
 const { transaction } = require('./transactionService');
@@ -34,6 +35,9 @@ async function retrievePendingCompanyDocument(auth, companyUUID) {
     const document = await transaction(async connection => {
         const administrator = await requireAdministrator(auth, connection); const profile = await CompanyProfile.findPendingDocumentByUUID(companyUUID, connection);
         if (!profile) throw new CustomModelError('CompanyProfile', 'Solicitud no encontrada.', 'COMPANY_NOT_FOUND', 404);
+        if (profile.companyDocumentMime === 'application/pdf') {
+            profile.companyDocumentContent = await sanitizeVerificationPdf(profile.companyDocumentContent);
+        }
         return { document: profile, administratorUUID: administrator.userUUID };
     });
     await AuditService.logSensitiveDataAccess(document.administratorUUID, 'company-verification-document', null, { companyUUID });

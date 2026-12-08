@@ -7,5 +7,5 @@ export async function fetchManagedAccounts(page:number,search:string,status:Acco
  return {accounts:response.data,meta:response.meta};
 }
 export async function updateManagedAccountStatus(userUUID:string,status:'ACTIVE'|'SUSPENDED'){
- return accountStatusResponseSchema.parse(await authenticatedRequest(`/admin/accounts/${encodeURIComponent(userUUID)}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}));
+ return accountStatusResponseSchema.parse(await authenticatedRequest(`/admin/accounts/${encodeURIComponent(userUUID)}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})},true));
 }

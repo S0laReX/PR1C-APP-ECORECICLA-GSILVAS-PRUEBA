@@ -43,6 +43,8 @@ let checks=0;const passed=label=>{checks++;console.log(`PASS ${label}`);};
   const suspendedCompany=await request(app).patch(targetRoute(company.userUUID)).auth(admin.token,{type:'bearer'}).send({status:'SUSPENDED'});assert.equal(suspendedCompany.status,200);
   assert.equal((await request(app).post(`/api/collections/publications/${randomUUID()}/accept`).auth(company.token,{type:'bearer'}).send({scheduledAt:new Date(Date.now()+60000).toISOString()})).body.errorCode,'ACCOUNT_SUSPENDED');
   const reactivated=await request(app).patch(targetRoute(owner.userUUID)).auth(admin.token,{type:'bearer'}).send({status:'ACTIVE'});assert.equal(reactivated.status,200);assert.equal(reactivated.body.data.previousStatus,'SUSPENDED');
+  const responseKeys=['userUUID','displayName','roleCode','previousStatus','accountStatus','verificationStatus','changedAt'].sort();
+  assert.deepEqual(Object.keys(reactivated.body.data).sort(),responseKeys);assert.deepEqual(Object.keys(suspended.body.data).sort(),responseKeys);
   assert.equal((await request(app).get('/api/auth/me').auth(owner.token,{type:'bearer'})).body.errorCode,'SESSION_INVALID');
   assert.equal((await request(app).get('/api/auth/me').auth(ownerSecondToken,{type:'bearer'})).body.errorCode,'SESSION_INVALID');
   assert.equal((await request(app).post('/api/auth/refresh').send({refreshToken:owner.refreshToken,userUUID:owner.userUUID})).body.errorCode,'SESSION_INVALID');

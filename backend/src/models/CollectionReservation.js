@@ -30,7 +30,7 @@ CollectionReservation.readAgendaCountByCompany=(companyUserId,connection)=>model
 CollectionReservation.findExpired=(connection)=>modelGuard('CollectionReservation','findExpired',async()=>{
  const collectionReservationQuery=`SELECT C.internalUUID AS reservationUUID,CAST(C.companyUserId AS CHAR) AS companyUserId,
  P.internalUUID AS publicationUUID FROM CollectionReservation C JOIN Publication P ON P.id=C.publicationId
- WHERE C.status = ? AND C.expiresAt < UTC_TIMESTAMP(3) ORDER BY C.expiresAt,C.id LIMIT 100`;
+ WHERE C.status = ? AND C.expiresAt <= UTC_TIMESTAMP(3) ORDER BY C.expiresAt,C.id LIMIT 100`;
  const collectionReservationParams=['ACEPTADA'];
  const [rows]=await connection.execute(collectionReservationQuery,collectionReservationParams);
  return /** @type {Array<import('mysql2').RowDataPacket & {reservationUUID:string,companyUserId:string,publicationUUID:string}>} */(rows);
@@ -72,7 +72,7 @@ CollectionReservation.findAgendaByCompany=(companyUserId,page,limit,connection)=
  */
 CollectionReservation.create=(data,connection)=>modelGuard('CollectionReservation','create',async()=>{
  const parsed=z.object({reservationUUID:uuidSchema.optional(),publicationId:ownerIdSchema,companyUserId:ownerIdSchema,scheduledAt:z.date(),expiresAt:z.date()}).strict().safeParse(data);
- if(!parsed.success||!Number.isFinite(data.scheduledAt.getTime())||data.expiresAt<data.scheduledAt)throw new CustomModelError('CollectionReservation','Datos de reserva inválidos.');
+ if(!parsed.success||!Number.isFinite(data.scheduledAt.getTime())||data.expiresAt<=data.scheduledAt)throw new CustomModelError('CollectionReservation','Datos de reserva inválidos.');
  const reservationUUID=data.reservationUUID||randomUUID();
  const collectionReservationQuery='INSERT INTO CollectionReservation (internalUUID,publicationId,companyUserId,scheduledAt,expiresAt,status) VALUES (?,?,?,?,?,?)';
  const collectionReservationParams=[reservationUUID,data.publicationId,data.companyUserId,data.scheduledAt,data.expiresAt,'ACEPTADA'];
@@ -86,7 +86,7 @@ CollectionReservation.create=(data,connection)=>modelGuard('CollectionReservatio
 CollectionReservation.finish=(reservationUUID,companyUserId,status,now,connection)=>modelGuard('CollectionReservation','finish',async()=>{
  if(!uuidSchema.safeParse(reservationUUID).success||!ownerIdSchema.safeParse(companyUserId).success||!['CONFIRMADA','VENCIDA'].includes(status)||!z.date().safeParse(now).success)throw new CustomModelError('CollectionReservation','Transición inválida.');
  const collectionReservationQuery=`UPDATE CollectionReservation SET status = ?,confirmedAt = ?,updatedAt = UTC_TIMESTAMP(3)
- WHERE internalUUID = ? AND companyUserId = ? AND status = ? AND ${status==='CONFIRMADA'?'scheduledAt <= ? AND expiresAt >= ?':'expiresAt < ?'}`;
+ WHERE internalUUID = ? AND companyUserId = ? AND status = ? AND ${status==='CONFIRMADA'?'scheduledAt <= ? AND expiresAt > ?':'expiresAt <= ?'}`;
  const collectionReservationParams=[status,status==='CONFIRMADA'?now:null,reservationUUID,companyUserId,'ACEPTADA',now,...(status==='CONFIRMADA'?[now]:[])];
  const [result]=await connection.execute(collectionReservationQuery,collectionReservationParams);
  if(/** @type {import('mysql2').ResultSetHeader} */(result).affectedRows!==1)throw new CustomModelError('CollectionReservation','La reserva ya no permite esta acción.','RESERVATION_CONFLICT',409);

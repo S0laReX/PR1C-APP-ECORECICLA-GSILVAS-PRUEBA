@@ -41,6 +41,11 @@ let checks=0;const passed=label=>{checks++;console.log(`PASS ${label}`);};
   for(const account of [owner,pending])assert.equal((await confirm(early,account.token)).status,403);
   assert.equal((await confirm(early,other.token)).status,404);assert.equal((await confirm(early,company.token,{points:9999})).status,422);passed('early confirmation, wrong company, forbidden roles and client points blocked');
   const expired=await reservation(-120000,-60000);assert.equal((await confirm(expired)).body.errorCode,'RESERVATION_EXPIRED');assert.equal((await states(expired)).status,'VENCIDA');assert.equal((await states(expired)).publicationStatus,'disponible');assert.equal((await points(expired)).length,0);passed('expired confirmation commits release without granting points');
+  const atClosing=await reservation();const Reservation=require('../src/models/CollectionReservation');const originalNow=Reservation.readNow;
+  const [cutoff]=await db.execute('SELECT expiresAt FROM CollectionReservation WHERE id=?',[atClosing.reservationId]);
+  try{Reservation.readNow=async()=>cutoff[0].expiresAt;assert.equal((await confirm(atClosing)).body.errorCode,'RESERVATION_EXPIRED');}
+  finally{Reservation.readNow=originalNow;}
+  assert.equal((await states(atClosing)).status,'VENCIDA');assert.equal((await points(atClosing)).length,0);passed('the exact closing instant expires the reservation without granting points');
   for(const material of ['plastico','papel','vidrio','metal','organico']){
    const r=await reservation(-60000,600000,material);const result=await confirm(r);assert.equal(result.status,200);assert.equal(result.body.data.publisherPoints,10);assert.equal(result.body.data.collectorPoints,10);assert.ok(result.body.data.confirmedAt);
    const awards=await points(r);assert.equal(awards.length,2);assert.deepEqual(new Set(awards.map(a=>Number(a.recipientUserId))),new Set([company.id,owner.id]));assert.ok(awards.every(a=>a.points===10));

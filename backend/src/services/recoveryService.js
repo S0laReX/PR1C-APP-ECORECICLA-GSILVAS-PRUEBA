@@ -3,6 +3,7 @@ const User=require('../models/User');const PasswordResetToken=require('../models
 const {emailSchema,passwordSchema}=require('../schemas/authSchema');const {hashToken}=require('./tokenService');const {hashPassword}=require('./passwordService');
 const {transaction}=require('./transactionService');const {deliverRecovery}=require('./recoveryDelivery');const CustomModelError=require('../utils/customModelError');
 const {AuditService}=require('./auditService');const {LogCategory}=require('../utils/logCategories');
+const fieldValidationError=require('../utils/fieldValidationError');
 /** REQUEST PASSWORD RECOVERY @param {unknown} body @returns {Promise<void>} */
 async function requestRecovery(body){
  const parsed=z.object({email:emailSchema}).strict().safeParse(body);if(!parsed.success)throw new CustomModelError('User','Escribe un correo válido.');
@@ -20,7 +21,7 @@ async function requestRecovery(body){
 /** REPLACE PASSWORD WITH SINGLE USE TOKEN @param {unknown} body @returns {Promise<void>} */
 async function resetPassword(body){
  const parsed=z.object({token:z.string().regex(/^[a-f0-9]{64}$/),userUUID:z.string().uuid(),password:passwordSchema}).strict().safeParse(body);
- if(!parsed.success)throw new CustomModelError('User','Revisa el enlace y la nueva contraseña.');
+ if(!parsed.success)throw fieldValidationError('User',parsed.error);
  const data=parsed.data;const passwordHash=await hashPassword(data.password);
  await transaction(async connection=>{
   const user=await User.findContextForUpdate(data.userUUID,connection);const reset=await PasswordResetToken.findByHash(hashToken(data.token),connection,true);

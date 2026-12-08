@@ -11,6 +11,10 @@ const recoveryLimiter=rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'d
 function minuteLimit(limit,identifier){return rateLimit({windowMs:60000,limit,identifier,standardHeaders:'draft-8',legacyHeaders:false,handler:(_req,res)=>{res.status(429).json({success:false,message:'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',errorCode:'RATE_LIMITED',statusCode:429});}});}
 const authenticationLimiter=minuteLimit(20,'authentication');
 const registrationLimiter=minuteLimit(100,'registration');
+// Native form fallback never puts credentials in the URL or logs their body.
+router.post('/browser-required',(_req,res)=>{
+ res.status(400).json({success:false,message:'Activa JavaScript y recarga la página para continuar.',errorCode:'JAVASCRIPT_REQUIRED',statusCode:400});
+});
 // Run before body parsing, uploads and controller work, including malformed requests.
 router.use(['/login','/refresh'],authenticationLimiter);
 router.use('/register',registrationLimiter);

@@ -47,6 +47,18 @@ let checks=0;const passed=label=>{checks++;console.log(`PASS ${label}`);};
   assert.equal((await accept(unstructuredPublication,collector.token)).body.errorCode,'AVAILABILITY_WINDOW_UNVERIFIABLE');
   assert.equal((await accept(offeredPublication,collector.token,{scheduledAt:futureSchedule(),ownerId:'1'})).status,422);
   assert.equal((await accept(ownPublication)).status,404);passed('reservation UUID, strict body, future and published availability window, structured hours, and ownership validations');
+  const closing=new Date(futureSchedule());closing.setUTCHours(21,0,0,0);
+  assert.equal((await accept(offeredPublication,collector.token,{scheduledAt:closing.toISOString()})).body.errorCode,'SCHEDULE_OUTSIDE_WINDOW');
+  const waiting=await publication(publisher.userId,'Lunes a domingo de 00:00 a 23:59');
+  const blocker=await mysql.createConnection({host:process.env.DB_HOST,port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:databaseName});
+  try{
+   await blocker.beginTransaction();await blocker.execute('SELECT id FROM Publication WHERE internalUUID=? FOR UPDATE',[waiting]);
+   const late=accept(waiting,collector.token,{scheduledAt:new Date(Date.now()+250).toISOString()}).then(result=>result);
+   await new Promise(resolve=>setTimeout(resolve,500));await blocker.commit();
+   assert.equal((await late).body.errorCode,'SCHEDULE_IN_PAST');
+  }finally{await blocker.end();}
+  await connection.execute('UPDATE Publication SET deletedAt=UTC_TIMESTAMP(3) WHERE internalUUID=?',[waiting]);
+  passed('closing time and schedules that elapse while waiting for row locks are rejected');
   const accepted=await accept(offeredPublication);assert.equal(accepted.status,201);assert.equal(accepted.body.success,true);
   const reservationUUID=accepted.body.data.reservationUUID;assert.equal(accepted.body.data.publicationUUID,offeredPublication);passed('an available third-party publication is accepted and assigned a reservation UUID');
   const availableList=await request(app).get(`${base}/publications`).auth(collector.token,{type:'bearer'});

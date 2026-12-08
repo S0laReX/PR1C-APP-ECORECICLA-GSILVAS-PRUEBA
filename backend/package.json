@@ -17,6 +17,7 @@
     "test:notices": "node --env-file=.env test/notices.mysql.cjs",
     "test:profile": "node --env-file=.env test/profile.mysql.cjs",
     "test:rewards": "node --env-file=.env test/rewards.mysql.cjs",
+    "test:security": "node --env-file=.env test/security.mysql.cjs",
     "dev": "node --watch --env-file=.env src/server.js",
     "test": "node --test test/*.test.js",
     "typecheck": "tsc -p jsconfig.json"
@@ -29,12 +30,12 @@
     "express-rate-limit": "^8.0.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^2.0.2",
+    "multer": "^2.5.0",
     "mysql2": "^3.14.0",
-    "nodemailer": "^10.0.10",
+    "nodemailer": "^10.6.1",
     "pdf-lib": "^1.17.1",
-    "sharp": "^0.34.0",
-    "zod": "^3.25.0"
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
